@@ -1,0 +1,270 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Minimal Task Focus — UI Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #111111;
+      --border: #e5e5e5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 3rem 1.5rem 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      margin: 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    .task-title {
+      flex: 1;
+      margin-left: 0.75rem;
+    }
+
+    .task-title.completed {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 1rem 0;
+      text-align: center;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.6rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Minimal Task Focus</h1>
+    <p>
+      A frontend UI demo exploring how a minimalist task list can reduce
+      cognitive load and encourage focused work.
+    </p>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="card-header">
+        <h2>Today</h2>
+        <button id="openModal">Add Task</button>
+      </div>
+
+      <ul id="taskList"></ul>
+      <div id="emptyState" class="empty">No tasks yet. Add one to begin.</div>
+    </div>
+  </main>
+
+  <footer>
+    UI Demo · Frontend only · No data is saved
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h3>Add Task</h3>
+      <input type="text" id="taskInput" placeholder="Task name" />
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button class="secondary" id="closeModal">Cancel</button>
+        <button id="addTask">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const taskList = document.getElementById("taskList");
+    const emptyState = document.getElementById("emptyState");
+    const modal = document.getElementById("modal");
+    const openModal = document.getElementById("openModal");
+    const closeModal = document.getElementById("closeModal");
+    const addTaskBtn = document.getElementById("addTask");
+    const taskInput = document.getElementById("taskInput");
+
+    let tasks = [
+      { id: 1, title: "Review notes", completed: false },
+      { id: 2, title: "Write outline", completed: true }
+    ];
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      emptyState.style.display = tasks.length ? "none" : "block";
+
+      tasks.forEach(task => {
+        const li = document.createElement("li");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => {
+          task.completed = !task.completed;
+          renderTasks();
+        });
+
+        const span = document.createElement("span");
+        span.className = "task-title" + (task.completed ? " completed" : "");
+        span.textContent = task.title;
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        taskList.appendChild(li);
+      });
+    }
+
+    openModal.addEventListener("click", () => {
+      modal.classList.add("open");
+      taskInput.focus();
+    });
+
+    closeModal.addEventListener("click", () => {
+      modal.classList.remove("open");
+      taskInput.value = "";
+    });
+
+    addTaskBtn.addEventListener("click", () => {
+      if (!taskInput.value.trim()) return;
+
+      tasks.push({
+        id: Date.now(),
+        title: taskInput.value,
+        completed: false
+      });
+
+      taskInput.value = "";
+      modal.classList.remove("open");
+      renderTasks();
+    });
+
+    renderTasks();
+  </script>
+
+</body>
+</html>
